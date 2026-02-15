@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Home">
+<title>Home</title>
+
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #1c1c1e;
+    color: #fff;
+}
+
+h1 {
+    text-align: center;
+    font-weight: 600;
+    margin-bottom: 25px;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+    background: rgba(28,28,30,0.9);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    cursor: pointer;
+}
+
+.label {
+    color: #aaa;
+}
+
+.value {
+    font-size: 1.4em;
+    font-weight: 600;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Home</h1>
+
+<div class="item" onclick="openHome()">
+    <div class="label">Temperatur</div>
+    <div id="temp" class="value">--°C</div>
+</div>
+
+<div class="item" onclick="openHome()">
+    <div class="label">Luftfeuchtigkeit</div>
+    <div id="humidity" class="value">--%</div>
+</div>
+
+<div class="item" onclick="openHome()">
+    <div class="label">CO₂</div>
+    <div id="co2" class="value">-- ppm</div>
+</div>
+
+<div class="item" onclick="openHome()">
+    <div class="label">Dachfenster</div>
+    <div id="window" class="value">--</div>
+</div>
+
+<script>
+
+async function loadData() {
+    try {
+        const response = await fetch("data.json?cache=" + Date.now());
+        const data = await response.json();
+
+        // Temperatur
+        const temp = parseFloat(data.temperature);
+        if (!isNaN(temp)) {
+            const el = document.getElementById("temp");
+            el.textContent = temp.toFixed(1) + "°C";
+            el.style.color =
+                temp < 20 ? "#0a84ff" :
+                temp <= 25 ? "#32d74b" :
+                "#ff3b30";
+        }
+
+        // Luftfeuchtigkeit
+        const hum = parseFloat(data.humidity);
+        if (!isNaN(hum)) {
+            const el = document.getElementById("humidity");
+            el.textContent = hum + "%";
+            el.style.color =
+                hum < 40 ? "#0a84ff" :
+                hum <= 60 ? "#32d74b" :
+                "#ff3b30";
+        }
+
+        // CO2
+        const co2 = parseFloat(data.co2);
+        if (!isNaN(co2)) {
+            const el = document.getElementById("co2");
+            el.textContent = co2 + " ppm";
+            el.style.color =
+                co2 < 1000 ? "#32d74b" :
+                co2 <= 1400 ? "#ff9500" :
+                "#ff3b30";
+        }
+
+        // Fenster
+        const w = Number(data.window);
+        const winEl = document.getElementById("window");
+
+        if (w === 0) {
+            winEl.textContent = "Geschlossen";
+            winEl.style.color = "#32d74b";
+        } else if (w === 100) {
+            winEl.textContent = "Offen";
+            winEl.style.color = "#0a84ff";
+        } else if (!isNaN(w)) {
+            winEl.textContent = "Gekippt (" + w + "%)";
+            winEl.style.color = "#ff9f0a";
+        }
+    } catch (e) {
+        console.log("Keine Daten gefunden");
+    }
+}
+
+function openHome() {
+    window.location.href = "com.apple.home://launch";
+}
+
+loadData();
+
+// Optional: alle 30 Sekunden automatisch neu laden
+setInterval(loadData, 30000);
+
+</script>
+
+</body>
+</html>
